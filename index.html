@@ -1,0 +1,111 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Mini Crypto Exchange Demo</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 900px; margin: 2rem auto; padding: 1rem; }
+    section { border: 1px solid #ddd; padding: 1rem; margin-bottom: 1rem; border-radius: 6px; }
+    input, button { padding: 8px; margin: 4px 0; width: 100%; box-sizing: border-box; }
+    .row { display:flex; gap:8px; }
+    .row > * { flex:1; }
+    pre { background:#f6f6f6; padding:8px; overflow:auto; }
+  </style>
+</head>
+<body>
+  <h1>Mini Crypto Exchange Demo (testnet only)</h1>
+  <p><strong>Warning:</strong> Demo for testing and learning only. Do NOT use real funds. No KYC, no production security.</p>
+
+  <section>
+    <h3>1) Register (demo)</h3>
+    <input id="regEmail" placeholder="email">
+    <button onclick="register()">Register</button>
+    <pre id="regOut"></pre>
+  </section>
+
+  <section>
+    <h3>2) Deposit address (demo)</h3>
+    <input id="depUser" placeholder="user_id">
+    <button onclick="depositAddr()">Get Deposit Address</button>
+    <pre id="depOut"></pre>
+  </section>
+
+  <section>
+    <h3>3) Withdraw (demo)</h3>
+    <input id="wdUser" placeholder="user_id">
+    <input id="wdTo" placeholder="to address">
+    <input id="wdAmt" placeholder="amount (ETH)">
+    <button onclick="withdraw()">Withdraw (broadcast TX from hot wallet)</button>
+    <pre id="wdOut"></pre>
+  </section>
+
+  <section>
+    <h3>4) Invest (mock)</h3>
+    <input id="invUser" placeholder="user_id">
+    <input id="invAmt" placeholder="amount">
+    <input id="invAsset" placeholder="asset (e.g. ETH)">
+    <button onclick="invest()">Invest (simulate)</button>
+    <pre id="invOut"></pre>
+  </section>
+
+  <section>
+    <h3>5) P2P offers</h3>
+    <input id="pUser" placeholder="user_id">
+    <div class="row">
+      <input id="pType" placeholder="type (buy/sell)">
+      <input id="pAsset" placeholder="asset">
+    </div>
+    <div class="row">
+      <input id="pAmt" placeholder="amount">
+      <input id="pPrice" placeholder="price">
+    </div>
+    <input id="pDetails" placeholder="details">
+    <button onclick="createP2P()">Create P2P Offer</button>
+    <button onclick="listP2P()">List P2P Offers</button>
+    <pre id="pOut"></pre>
+  </section>
+
+  <script>
+    const out = (el, data) => document.getElementById(el).textContent = JSON.stringify(data, null, 2);
+
+    async function register(){
+      const email = document.getElementById('regEmail').value;
+      const r = await fetch('/api/register', {method:'POST',headers:{'Content-Type':'application/json'}, body: JSON.stringify({email})});
+      out('regOut', await r.json());
+    }
+    async function depositAddr(){
+      const user_id = document.getElementById('depUser').value;
+      const r = await fetch('/api/deposit-address', {method:'POST',headers:{'Content-Type':'application/json'}, body: JSON.stringify({user_id})});
+      out('depOut', await r.json());
+    }
+    async function withdraw(){
+      const user_id = document.getElementById('wdUser').value;
+      const to = document.getElementById('wdTo').value;
+      const amount = document.getElementById('wdAmt').value;
+      const r = await fetch('/api/withdraw', {method:'POST',headers:{'Content-Type':'application/json'}, body: JSON.stringify({user_id,to,amount})});
+      out('wdOut', await r.json());
+    }
+    async function invest(){
+      const user_id = document.getElementById('invUser').value;
+      const amount = document.getElementById('invAmt').value;
+      const asset = document.getElementById('invAsset').value;
+      const r = await fetch('/api/invest', {method:'POST',headers:{'Content-Type':'application/json'}, body: JSON.stringify({user_id,amount,asset})});
+      out('invOut', await r.json());
+    }
+    async function createP2P(){
+      const user_id = document.getElementById('pUser').value;
+      const type = document.getElementById('pType').value;
+      const asset = document.getElementById('pAsset').value;
+      const amount = parseFloat(document.getElementById('pAmt').value);
+      const price = parseFloat(document.getElementById('pPrice').value);
+      const details = document.getElementById('pDetails').value;
+      const r = await fetch('/api/p2p/create', {method:'POST',headers:{'Content-Type':'application/json'}, body: JSON.stringify({user_id,type,asset,amount,price,details})});
+      out('pOut', await r.json());
+    }
+    async function listP2P(){
+      const r = await fetch('/api/p2p/list');
+      out('pOut', await r.json());
+    }
+  </script>
+</body>
+</html>
